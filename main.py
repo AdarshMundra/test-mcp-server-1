@@ -74,6 +74,20 @@ async def list_expenses(start_date, end_date):  # Changed: added async
     except Exception as e:
         return {"status": "error", "message": f"Error listing expenses: {str(e)}"}
 
+
+@mcp.tool()
+async def delete_expense(expense_id):
+    '''Delete an expense entry by its ID.'''
+    try:
+        async with aiosqlite.connect(DB_PATH) as c:
+            cur = await c.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
+            await c.commit()
+            if cur.rowcount == 0:
+                return {"status": "error", "message": f"Expense with ID {expense_id} not found."}
+            return {"status": "success", "message": f"Expense with ID {expense_id} deleted successfully."}
+    except Exception as e:
+        return {"status": "error", "message": f"Error deleting expense: {str(e)}"}
+
 @mcp.tool()
 async def summarize(start_date, end_date, category=None):  # Changed: added async
     '''Summarize expenses by category within an inclusive date range.'''
